@@ -1,8 +1,8 @@
 <div align="center">
 
-# ☀️ Lumen
+# Lumen — an interactive HDR calibrator
 
-### Your HDR display, calibrated in a few minutes.
+### Calibrate your HDR display on Linux in a few minutes.
 
 Find your panel's real peak brightness, its true black and a comfortable SDR
 white, then paste the result straight into your Hyprland config.
