@@ -1,5 +1,6 @@
 #include "app.h"
 #include "hyprland.h"
+#include "i18n.h"
 #include "output.h"
 
 #include <stdio.h>
@@ -12,8 +13,10 @@ static void usage(void)
 {
     puts("lumen " LUMEN_VERSION "\n"
          "Interactive HDR calibration for Wayland compositors (Hyprland).\n\n"
-         "Usage: lumen [--windowed] [--help | --version]\n\n"
-         "  --windowed  start in a window instead of fullscreen (F toggles)\n\n"
+         "Usage: lumen [--windowed] [--lang CODE] [--help | --version]\n\n"
+         "  --windowed   start in a window instead of fullscreen (F toggles)\n"
+         "  --lang CODE  interface language: en, fr, es, pt, ru, zh\n"
+         "               (default: from LANG; press L to switch)\n\n"
          "Lists your displays with their HDR support, then walks the chosen one\n"
          "through four tests: peak luminance, full-screen luminance, black level\n"
          "and SDR white. The result is a monitor snippet for hyprland.lua or\n"
@@ -33,6 +36,8 @@ int main(int argc, char **argv)
 {
     bool fullscreen = true;
 
+    i18n_set(i18n_detect());
+
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) {
             usage();
@@ -40,6 +45,10 @@ int main(int argc, char **argv)
         }
         if (!strcmp(argv[i], "--windowed")) {
             fullscreen = false;
+            continue;
+        }
+        if (!strcmp(argv[i], "--lang") && i + 1 < argc) {
+            i18n_set(i18n_from_code(argv[++i]));
             continue;
         }
         if (!strcmp(argv[i], "--version")) {

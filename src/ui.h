@@ -27,6 +27,7 @@ typedef struct {
     SDL_Renderer *renderer;
     TTF_TextEngine *engine;
     TTF_Font *fonts[FONT_COUNT];
+    TTF_Font *fallbacks[FONT_COUNT];  /* CJK glyphs for each role */
     float font_unit;  /* unit the fonts were opened at */
     float unit;       /* 1.0 at 1080 px of output height */
     float level;      /* interface brightness, 1.0 = SDR white */

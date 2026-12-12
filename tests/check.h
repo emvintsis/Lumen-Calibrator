@@ -15,5 +15,6 @@ extern int check_failures;
 
 void run_calib_tests(void);
 void run_edid_tests(void);
+void run_i18n_tests(void);
 
 #endif

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "output.h"
+#include "i18n.h"
 #include "patterns.h"
 #include "views.h"
 
@@ -51,14 +52,20 @@ static int first_active_display(const App *app)
     return 0;
 }
 
-/* A step's starting value depends on the display peak, which SDL only knows
- * once the window has been presented on an HDR output: initialise lazily. */
+/* Starting values depend on the display peak, which SDL only knows once the
+ * window has been presented on an HDR output: initialise lazily, but every
+ * step at once, so skipping through steps never leaves a value at zero. */
 static void ensure_started(App *app)
 {
-    if (app->view != VIEW_CALIBRATE || app->step >= STEP_SUMMARY || app->started[app->step] || !app_window_hdr(app))
+    if (app->view != VIEW_CALIBRATE || !app_window_hdr(app))
         return;
-    app->values[app->step] = calib_range(app->step, app_display_peak(app)).initial;
-    app->started[app->step] = true;
+    const float peak = app_display_peak(app);
+    for (int step = 0; step < STEP_SUMMARY; step++) {
+        if (!app->started[step]) {
+            app->values[step] = calib_range((CalibStep)step, peak).initial;
+            app->started[step] = true;
+        }
+    }
 }
 
 static void move_to_display(App *app, SDL_DisplayID id)
@@ -82,7 +89,7 @@ static void start_calibration(App *app)
     if (app->display_count == 0)
         return;
     if (d->support != HDR_ACTIVE) {
-        app_set_status(app, "HDR is not active on this display: see the note below the list.");
+        app_set_status(app, tr(S_ST_NOT_ACTIVE));
         return;
     }
     snprintf(app->desc, sizeof app->desc, "%s", d->desc);
@@ -155,15 +162,15 @@ static void export_result(App *app, bool to_clipboard)
             calib_format_lua(&v, app->desc, text, sizeof text);
         else
             calib_format_hyprlang(&v, app->desc, text, sizeof text);
-        app_set_status(app, output_copy(text) ? "Copied to the clipboard." : "Copy failed: is wl-clipboard installed?");
+        app_set_status(app, output_copy(text) ? tr(S_ST_COPIED) : tr(S_ST_COPY_FAIL));
         return;
     }
     output_render(&v, app->desc, app->connector, text, sizeof text);
     if (output_save(text, app->connector, path, sizeof path)) {
-        snprintf(msg, sizeof msg, "Saved to %s", path);
+        snprintf(msg, sizeof msg, tr(S_ST_SAVED), path);
         app_set_status(app, msg);
     } else {
-        app_set_status(app, "Could not write the result file.");
+        app_set_status(app, tr(S_ST_SAVE_FAIL));
     }
 }
 
@@ -181,9 +188,12 @@ static void select_key(App *app, SDL_Keycode key)
     case SDLK_RETURN: case SDLK_KP_ENTER: case SDLK_SPACE:
         start_calibration(app);
         break;
+    case SDLK_L:
+        i18n_set((Lang)((i18n_get() + 1) % LANG_COUNT));
+        break;
     case SDLK_R:
         rescan(app);
-        app_set_status(app, "Displays rescanned.");
+        app_set_status(app, tr(S_ST_RESCANNED));
         break;
     default:
         break;

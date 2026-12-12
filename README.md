@@ -25,7 +25,10 @@ Wayland color-management protocol; only the config snippet is Hyprland-specific.
 - **A ready-to-paste result** in `hyprland.lua` or `hyprland.conf` syntax. Lumen
   picks the format your setup uses. You can save the result to a file or copy it
   to the clipboard.
-- **One self-contained binary.** The fonts (Inter and JetBrains Mono) are compiled in.
+- **Six languages**: English, Français, Español, Português, Русский and 中文.
+  The language follows your locale; `--lang` or the `L` key changes it.
+- **One self-contained binary.** The fonts (Inter, JetBrains Mono and a Chinese
+  subset of Noto Sans CJK) are compiled in.
 
 ## The tests
 
@@ -67,14 +70,27 @@ git clone https://github.com/emvintsis/lumen
 cd lumen
 make
 sudo make install          # installs /usr/local/bin/lumen
-make test                  # unit tests (calibration math, EDID parser)
+make test                  # unit tests (calibration math, EDID parser, translations)
 ```
+
+### Translations
+
+Strings live in `src/i18n.c`, one table per language. `make test` fails if a
+translation:
+
+- is missing a string,
+- changes a `%s` or `%d`,
+- uses a character that no embedded font can draw.
+
+After editing the Chinese strings, run `make fonts` to regenerate the font
+subset. This needs `fonttools` and `noto-fonts-cjk`.
 
 ## Usage
 
 ```sh
-lumen                      # fullscreen
+lumen                      # fullscreen, language from your locale
 lumen --windowed
+lumen --lang fr            # en, fr, es, pt, ru, zh
 ```
 
 | Key | Action |
@@ -83,6 +99,7 @@ lumen --windowed
 | Enter | start calibrating / next step |
 | Click on a display | start calibrating it |
 | Backspace | previous step, or back to the display list |
+| L | switch language (display list) |
 | R | rescan displays / reset the current step |
 | H | hide the instructions panel |
 | Tab | switch between `hyprland.lua` and `hyprland.conf` (result screen) |
@@ -135,6 +152,7 @@ Lumen prints a warning: add a window rule for class `lumen` with opacity
 
 ## License
 
-MIT for the code. The bundled fonts, [Inter](https://github.com/rsms/inter) and
-[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), are under the SIL
-Open Font License 1.1; see `assets/fonts/`.
+MIT for the code. The bundled fonts, [Inter](https://github.com/rsms/inter),
+[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and
+[Noto Sans CJK](https://github.com/notofonts/noto-cjk) (subset), are under the
+SIL Open Font License 1.1; see `assets/fonts/`.

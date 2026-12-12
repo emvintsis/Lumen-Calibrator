@@ -3,7 +3,8 @@
 
 #include <stddef.h>
 
-typedef enum { FACE_REGULAR, FACE_SEMIBOLD, FACE_MONO } FontFace;
+/* The CJK faces are fallbacks for the others: Inter has no Chinese glyphs. */
+typedef enum { FACE_REGULAR, FACE_SEMIBOLD, FACE_MONO, FACE_CJK_REGULAR, FACE_CJK_BOLD } FontFace;
 
 typedef struct {
     const unsigned char *data;

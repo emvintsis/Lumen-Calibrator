@@ -3,11 +3,12 @@
 #define LUMEN_VIEWS_H
 
 #include "app.h"
+#include "i18n.h"
 #include "patterns.h"
 
 typedef struct {
     const char *key;
-    const char *label;
+    Str label;
 } KeyHint;
 
 /* Display picker with HDR compatibility of each display. */
@@ -22,8 +23,9 @@ void view_summary(App *app, const Canvas *c);
 void view_no_hdr(App *app, const Canvas *c);
 
 /* Shared pieces */
-void view_key_row(App *app, float x, float y, const KeyHint *hints, int count);
-float view_key_row_width(App *app, const KeyHint *hints, int count);
+/* Hints are listed by importance: the row keeps as many as fit in max_width.
+ * centered: x is the row's center instead of its left edge. */
+void view_key_row(App *app, float x, float y, float max_width, bool centered, const KeyHint *hints, int count);
 void view_status(App *app, const Canvas *c, float y);
 
 #endif

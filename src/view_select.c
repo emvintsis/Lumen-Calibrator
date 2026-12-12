@@ -42,22 +42,30 @@ int view_select_hit(App *app, float x, float y)
     return -1;
 }
 
-float view_key_row_width(App *app, const KeyHint *hints, int count)
+static float hint_width(App *app, const KeyHint *h)
 {
     Ui *ui = &app->ui;
-    float w = 0;
+    const float key_w = SDL_max(ui_text_width(ui, FONT_KEY, h->key) + ui_px(ui, 16), ui_px(ui, 26));
 
-    for (int i = 0; i < count; i++) {
-        const float key_w = SDL_max(ui_text_width(ui, FONT_KEY, hints[i].key) + ui_px(ui, 16), ui_px(ui, 26));
-        w += key_w + ui_px(ui, 8) + ui_text_width(ui, FONT_SMALL, hints[i].label) + (i + 1 < count ? ui_px(ui, KEY_GAP_PX) : 0);
-    }
-    return w;
+    return key_w + ui_px(ui, 8) + ui_text_width(ui, FONT_SMALL, tr(h->label));
 }
 
-void view_key_row(App *app, float x, float y, const KeyHint *hints, int count)
+void view_key_row(App *app, float x, float y, float max_width, bool centered, const KeyHint *hints, int count)
 {
-    for (int i = 0; i < count; i++)
-        x += ui_key_hint(&app->ui, x, y, hints[i].key, hints[i].label) + ui_px(&app->ui, KEY_GAP_PX);
+    const float gap = ui_px(&app->ui, KEY_GAP_PX);
+    float width = 0;
+    int shown = 0;
+
+    for (; shown < count; shown++) {
+        const float next = width + (shown ? gap : 0) + hint_width(app, &hints[shown]);
+        if (next > max_width)
+            break;
+        width = next;
+    }
+    if (centered)
+        x -= width / 2;
+    for (int i = 0; i < shown; i++)
+        x += ui_key_hint(&app->ui, x, y, hints[i].key, tr(hints[i].label)) + gap;
 }
 
 void view_status(App *app, const Canvas *c, float y)
@@ -78,10 +86,10 @@ void view_status(App *app, const Canvas *c, float y)
 static void badge_for(HdrSupport s, Rgb *color, const char **text)
 {
     switch (s) {
-    case HDR_ACTIVE: *color = UI_GOOD; *text = "HDR ON"; break;
-    case HDR_AVAILABLE: *color = UI_WARN; *text = "HDR OFF"; break;
-    case HDR_UNSUPPORTED: *color = UI_BAD; *text = "SDR ONLY"; break;
-    default: *color = UI_BAD; *text = "UNKNOWN"; break;
+    case HDR_ACTIVE: *color = UI_GOOD; *text = tr(S_BADGE_ON); break;
+    case HDR_AVAILABLE: *color = UI_WARN; *text = tr(S_BADGE_OFF); break;
+    case HDR_UNSUPPORTED: *color = UI_BAD; *text = tr(S_BADGE_SDR); break;
+    default: *color = UI_BAD; *text = tr(S_BADGE_UNKNOWN); break;
     }
 }
 
@@ -119,27 +127,10 @@ static void draw_advice(App *app, const DisplayInfo *d, float x, float y, float 
     Rgb color;
 
     switch (d->support) {
-    case HDR_ACTIVE:
-        color = UI_GOOD;
-        title = "Ready to calibrate";
-        body = "HDR is on for this display. Press Enter to start.";
-        break;
-    case HDR_AVAILABLE:
-        color = UI_WARN;
-        title = "This display supports HDR, but it is turned off";
-        body = "On Hyprland, add  cm = hdr  and  bitdepth = 10  to this monitor's rule. "
-               "The list refreshes on its own once HDR is on.";
-        break;
-    case HDR_UNSUPPORTED:
-        color = UI_BAD;
-        title = "No HDR support";
-        body = "The display's EDID does not advertise HDR10 (SMPTE ST 2084), so it cannot be calibrated here.";
-        break;
-    default:
-        color = UI_BAD;
-        title = "HDR support unknown";
-        body = "This display's EDID could not be read and the compositor reports HDR as off.";
-        break;
+    case HDR_ACTIVE: color = UI_GOOD; title = tr(S_ADV_READY_T); body = tr(S_ADV_READY_B); break;
+    case HDR_AVAILABLE: color = UI_WARN; title = tr(S_ADV_OFF_T); body = tr(S_ADV_OFF_B); break;
+    case HDR_UNSUPPORTED: color = UI_BAD; title = tr(S_ADV_SDR_T); body = tr(S_ADV_SDR_B); break;
+    default: color = UI_BAD; title = tr(S_ADV_UNK_T); body = tr(S_ADV_UNK_B); break;
     }
     ui_round_rect(ui, (SDL_FRect){ x, y, ui_px(ui, 4), ui_px(ui, 52) }, ui_px(ui, 2), color);
     ui_text(ui, FONT_BODY, x + ui_px(ui, 18), y, color, title);
@@ -150,21 +141,25 @@ static void draw_advice(App *app, const DisplayInfo *d, float x, float y, float 
 void view_select(App *app, const Canvas *c)
 {
     static const KeyHint HINTS[] = {
-        { "\xE2\x86\x91\xE2\x86\x93", "Choose display" }, { "Enter", "Calibrate" },
-        { "R", "Rescan" }, { "F", "Fullscreen" }, { "Esc", "Quit" },
+        { "Enter", S_KEY_CALIBRATE }, { "\xE2\x86\x91\xE2\x86\x93", S_KEY_CHOOSE }, { "Esc", S_KEY_QUIT },
+        { "L", S_KEY_LANGUAGE }, { "R", S_KEY_RESCAN }, { "F", S_KEY_FULLSCREEN },
     };
     Ui *ui = &app->ui;
     const SelectLayout l = select_layout(app, c->width, c->height);
     float y = c->height * 0.11f;
 
     ui_rect(ui, (SDL_FRect){ 0, 0, c->width, c->height }, (Rgb){ 0.035f, 0.037f, 0.045f });
-    ui_text(ui, FONT_LABEL, l.x, y - ui_px(ui, 26), UI_ACCENT, "LUMEN  ·  HDR CALIBRATION");
-    ui_text(ui, FONT_TITLE, l.x, y, UI_TEXT, "Choose a display");
-    y += ui_line_height(ui, FONT_TITLE);
-    ui_text(ui, FONT_BODY, l.x, y, UI_TEXT_DIM, "Each display is checked for HDR support before calibration.");
+    char tagline[96];
+    snprintf(tagline, sizeof tagline, "LUMEN  \xC2\xB7  %s", tr(S_TAGLINE));
+    ui_text(ui, FONT_LABEL, l.x, y - ui_px(ui, 26), UI_ACCENT, tagline);
+    ui_text(ui, FONT_SMALL, l.x + l.w - ui_text_width(ui, FONT_SMALL, tr(S_LANG_NAME)), y - ui_px(ui, 28),
+            UI_TEXT_FAINT, tr(S_LANG_NAME));
+    ui_text(ui, FONT_TITLE, l.x, y, UI_TEXT, tr(S_SELECT_TITLE));
+    y += ui_line_height(ui, FONT_TITLE) + ui_px(ui, 8);
+    ui_text(ui, FONT_BODY, l.x, y, UI_TEXT_DIM, tr(S_SELECT_SUBTITLE));
 
     if (app->display_count == 0)
-        ui_text(ui, FONT_BODY, l.x, l.y, UI_TEXT_DIM, "No display found.");
+        ui_text(ui, FONT_BODY, l.x, l.y, UI_TEXT_DIM, tr(S_NO_DISPLAY));
     for (int i = 0; i < app->display_count; i++)
         draw_card(app, &app->displays[i], card_rect(&l, i), i == app->selected);
 
@@ -174,7 +169,6 @@ void view_select(App *app, const Canvas *c)
     }
 
     const float row_y = c->height - ui_px(ui, 64);
-    view_key_row(app, (c->width - view_key_row_width(app, HINTS, SDL_arraysize(HINTS))) / 2, row_y,
-                 HINTS, SDL_arraysize(HINTS));
+    view_key_row(app, c->width / 2, row_y, c->width - 2 * ui_px(ui, 48), true, HINTS, SDL_arraysize(HINTS));
     view_status(app, c, row_y - ui_px(ui, 64));
 }

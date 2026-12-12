@@ -1,5 +1,6 @@
 #include "displays.h"
 #include "calib.h"
+#include "i18n.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -55,11 +56,11 @@ void displays_describe_edid(const DisplayInfo *d, char *buf, size_t len)
 
     buf[0] = '\0';
     if (!d->edid.valid) {
-        snprintf(buf, len, "No EDID available for this output");
+        snprintf(buf, len, "%s", tr(S_EDID_NONE));
         return;
     }
     if (!d->edid.hdr_block) {
-        snprintf(buf, len, "No HDR metadata in EDID");
+        snprintf(buf, len, "%s", tr(S_EDID_NO_HDR));
         return;
     }
     if (d->edid.pq)
@@ -69,8 +70,9 @@ void displays_describe_edid(const DisplayInfo *d, char *buf, size_t len)
     if (d->edid.bt2020)
         append(buf, len, "BT.2020");
     if (d->edid.max_nits > 0.0f) {
+        char peak[96];
         calib_format_nits(d->edid.max_nits, nits, sizeof nits);
-        strncat(nits, " nits peak", sizeof nits - strlen(nits) - 1);
-        append(buf, len, nits);
+        snprintf(peak, sizeof peak, tr(S_EDID_PEAK), nits);
+        append(buf, len, peak);
     }
 }

@@ -36,21 +36,37 @@ static const FontSpec FONT_SPECS[FONT_COUNT] = {
 
 static void close_fonts(Ui *ui)
 {
+    /* Main fonts first: they reference their fallbacks. */
     for (int i = 0; i < FONT_COUNT; i++) {
         if (ui->fonts[i])
             TTF_CloseFont(ui->fonts[i]);
         ui->fonts[i] = NULL;
     }
+    for (int i = 0; i < FONT_COUNT; i++) {
+        if (ui->fallbacks[i])
+            TTF_CloseFont(ui->fallbacks[i]);
+        ui->fallbacks[i] = NULL;
+    }
+}
+
+static TTF_Font *open_face(FontFace face, float size)
+{
+    const FontData fd = font_data(face);
+    SDL_IOStream *io = SDL_IOFromConstMem(fd.data, fd.size);
+
+    return io ? TTF_OpenFontIO(io, true, size) : NULL;
 }
 
 static bool open_fonts(Ui *ui, float unit)
 {
     close_fonts(ui);
     for (int i = 0; i < FONT_COUNT; i++) {
-        const FontData fd = font_data(FONT_SPECS[i].face);
-        SDL_IOStream *io = SDL_IOFromConstMem(fd.data, fd.size);
-        ui->fonts[i] = io ? TTF_OpenFontIO(io, true, FONT_SPECS[i].size * unit) : NULL;
-        if (!ui->fonts[i])
+        const float size = FONT_SPECS[i].size * unit;
+        const FontFace cjk = FONT_SPECS[i].face == FACE_SEMIBOLD ? FACE_CJK_BOLD : FACE_CJK_REGULAR;
+
+        ui->fonts[i] = open_face(FONT_SPECS[i].face, size);
+        ui->fallbacks[i] = open_face(cjk, size);
+        if (!ui->fonts[i] || !ui->fallbacks[i] || !TTF_AddFallbackFont(ui->fonts[i], ui->fallbacks[i]))
             return false;
     }
     ui->font_unit = unit;
