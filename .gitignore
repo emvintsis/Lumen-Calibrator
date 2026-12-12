@@ -1,0 +1,6 @@
+hdr-calibrate
+tests/test_calib
+*.gcov
+*.gcda
+*.gcno
+*.o

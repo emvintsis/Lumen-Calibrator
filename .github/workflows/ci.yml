@@ -1,0 +1,15 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm gcc make pkgconf sdl3
+      - uses: actions/checkout@v4
+      - run: make CFLAGS="-O2 -g -Werror"
+      - run: make test
