@@ -13,6 +13,8 @@ white, then paste the result straight into your Hyprland config.
 ![Languages](https://img.shields.io/badge/i18n-EN%20%C2%B7%20FR%20%C2%B7%20ES%20%C2%B7%20PT%20%C2%B7%20RU%20%C2%B7%20ZH-4dd985)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
+<img src="docs/demo.gif" alt="Lumen: display picker with HDR check in several languages, the four calibration tests and the result screen" width="880">
+
 </div>
 
 ---
@@ -60,7 +62,7 @@ Example result:
 
 ```lua
 hl.monitor({
-    output            = "desc:AOC Q27G3XMN",
+    output            = "desc:AOC Q27G3XMN",  -- serial stripped: matches any unit
     min_luminance     = 0.05,
     max_luminance     = 1049,
     max_avg_luminance = 578,

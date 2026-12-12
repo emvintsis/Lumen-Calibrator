@@ -84,6 +84,52 @@ EdidHdrInfo edid_parse_hdr(const unsigned char *data, size_t len)
     return info;
 }
 
+#define DESCRIPTOR_START   54
+#define DESCRIPTOR_SIZE    18
+#define DESCRIPTOR_COUNT   4
+#define DESCRIPTOR_TEXT    13
+#define TAG_SERIAL_TEXT    0xFF
+
+bool edid_parse_serial(const unsigned char *data, size_t len, char *out, size_t out_len)
+{
+    if (out_len == 0)
+        return false;
+    out[0] = '\0';
+    if (!data || len < EDID_BLOCK || memcmp(data, EDID_HEADER, sizeof EDID_HEADER) != 0)
+        return false;
+
+    for (int i = 0; i < DESCRIPTOR_COUNT; i++) {
+        const unsigned char *d = data + DESCRIPTOR_START + i * DESCRIPTOR_SIZE;
+        if (d[0] != 0 || d[1] != 0 || d[3] != TAG_SERIAL_TEXT)
+            continue;
+        size_t n = 0;
+        /* Text ends at a line feed, then is padded with spaces */
+        while (n < DESCRIPTOR_TEXT && d[5 + n] != 0x0A && n + 1 < out_len)
+            n++;
+        while (n > 0 && d[5 + n - 1] == ' ')
+            n--;
+        memcpy(out, d + 5, n);
+        out[n] = '\0';
+        return n > 0;
+    }
+    return false;
+}
+
+void edid_strip_serial(const char *desc, const char *serial, char *out, size_t out_len)
+{
+    const size_t dl = strlen(desc), sl = serial ? strlen(serial) : 0;
+    size_t keep = dl;
+
+    if (sl > 0 && dl > sl + 1 && desc[dl - sl - 1] == ' ' && strcmp(desc + dl - sl, serial) == 0)
+        keep = dl - sl - 1;
+    if (out_len == 0)
+        return;
+    if (keep >= out_len)
+        keep = out_len - 1;
+    memcpy(out, desc, keep);
+    out[keep] = '\0';
+}
+
 HdrSupport edid_classify(bool compositor_hdr, const EdidHdrInfo *info)
 {
     if (compositor_hdr)

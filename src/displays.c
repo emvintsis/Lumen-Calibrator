@@ -22,6 +22,11 @@ static DisplayInfo describe(SDL_DisplayID id)
     d.hdr_on = SDL_GetBooleanProperty(SDL_GetDisplayProperties(id), SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN, false);
 
     const size_t len = d.connector[0] ? edid_read_connector(d.connector, edid, sizeof edid) : 0;
+    char serial[16], full[sizeof d.desc];
+    if (edid_parse_serial(edid, len, serial, sizeof serial)) {
+        snprintf(full, sizeof full, "%s", d.desc);
+        edid_strip_serial(full, serial, d.desc, sizeof d.desc);
+    }
     d.edid = edid_parse_hdr(edid, len);
     d.support = edid_classify(d.hdr_on, &d.edid);
     return d;

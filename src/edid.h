@@ -29,6 +29,15 @@ EdidHdrInfo edid_parse_hdr(const unsigned char *data, size_t len);
 
 HdrSupport edid_classify(bool compositor_hdr, const EdidHdrInfo *info);
 
+/* The serial number text descriptor (tag 0xFF) of the base block.
+ * Returns false if there is none. */
+bool edid_parse_serial(const unsigned char *data, size_t len, char *out, size_t out_len);
+
+/* desc without a trailing " <serial>": "AOC Q27G3XMN XLYS5JA000022" ->
+ * "AOC Q27G3XMN". Shorter to read, and a config rule matching it works for
+ * any unit of that model. Copies desc unchanged when it does not end so. */
+void edid_strip_serial(const char *desc, const char *serial, char *out, size_t out_len);
+
 /* Reads /sys/class/drm/card*-<connector>/edid. Returns the byte count, 0 on failure. */
 size_t edid_read_connector(const char *connector, unsigned char *buf, size_t cap);
 

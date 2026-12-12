@@ -108,8 +108,69 @@ static void test_read_connector_rejects_path_tricks(void)
     CHECK(edid_read_connector("NO-SUCH-CONNECTOR-9", buf, sizeof buf) == 0);
 }
 
+static void put_descriptor(unsigned char *edid, int slot, unsigned char tag, const char *text)
+{
+    unsigned char *d = edid + 54 + slot * 18;
+    size_t n = strlen(text);
+
+    memset(d, 0, 18);
+    d[3] = tag;
+    memset(d + 5, ' ', 13);
+    memcpy(d + 5, text, n);
+    if (n < 13)
+        d[5 + n] = 0x0A;
+}
+
+static void test_parses_serial_descriptor(void)
+{
+    unsigned char edid[256];
+    char serial[16];
+
+    make_edid(edid, NULL, 0);
+    put_descriptor(edid, 1, 0xFC, "Q27G3XMN");
+    put_descriptor(edid, 2, 0xFF, "XLYS5JA000022");
+    CHECK(edid_parse_serial(edid, 256, serial, sizeof serial));
+    CHECK(strcmp(serial, "XLYS5JA000022") == 0);
+
+    put_descriptor(edid, 2, 0xFF, "1234");
+    CHECK(edid_parse_serial(edid, 256, serial, sizeof serial));
+    CHECK(strcmp(serial, "1234") == 0);
+}
+
+static void test_serial_absent_or_invalid(void)
+{
+    unsigned char edid[256];
+    char serial[16];
+
+    make_edid(edid, NULL, 0);
+    CHECK(!edid_parse_serial(edid, 256, serial, sizeof serial));
+    CHECK(serial[0] == '\0');
+    CHECK(!edid_parse_serial(NULL, 0, serial, sizeof serial));
+    CHECK(!edid_parse_serial(edid, 256, serial, 0));
+}
+
+static void test_strip_serial(void)
+{
+    char out[64];
+
+    edid_strip_serial("AOC Q27G3XMN XLYS5JA000022", "XLYS5JA000022", out, sizeof out);
+    CHECK(strcmp(out, "AOC Q27G3XMN") == 0);
+    /* Not a trailing word: unchanged */
+    edid_strip_serial("AOC Q27G3XMNXLYS5JA000022", "XLYS5JA000022", out, sizeof out);
+    CHECK(strcmp(out, "AOC Q27G3XMNXLYS5JA000022") == 0);
+    edid_strip_serial("XLYS5JA000022", "XLYS5JA000022", out, sizeof out);
+    CHECK(strcmp(out, "XLYS5JA000022") == 0);
+    edid_strip_serial("AOC Q27G3XMN", NULL, out, sizeof out);
+    CHECK(strcmp(out, "AOC Q27G3XMN") == 0);
+    edid_strip_serial("AOC Q27G3XMN", "", out, 4);
+    CHECK(strcmp(out, "AOC") == 0);
+}
+
 void run_edid_tests(void)
 {
+    test_parses_serial_descriptor();
+    test_serial_absent_or_invalid();
+    test_strip_serial();
     test_parses_hdr10_display();
     test_hlg_only_is_not_hdr10();
     test_sdr_display_without_extension();
