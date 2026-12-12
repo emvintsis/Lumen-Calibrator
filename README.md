@@ -7,7 +7,7 @@
 Find your panel's real peak brightness, its true black and a comfortable SDR
 white, then paste the result straight into your Hyprland config.
 
-[![CI](https://github.com/emvintsis/lumen/actions/workflows/ci.yml/badge.svg)](https://github.com/emvintsis/lumen/actions/workflows/ci.yml)
+[![CI](https://github.com/emvintsis/Lumen-Calibrator/actions/workflows/ci.yml/badge.svg)](https://github.com/emvintsis/Lumen-Calibrator/actions/workflows/ci.yml)
 ![Wayland](https://img.shields.io/badge/Wayland-HDR-5ec8f5)
 ![Hyprland](https://img.shields.io/badge/Hyprland-0.55%2B-58e1ff)
 ![Languages](https://img.shields.io/badge/i18n-EN%20%C2%B7%20FR%20%C2%B7%20ES%20%C2%B7%20PT%20%C2%B7%20RU%20%C2%B7%20ZH-4dd985)
@@ -85,8 +85,8 @@ which also sets the mode, position and so on.
 ## Build and install
 
 ```sh
-git clone https://github.com/emvintsis/lumen
-cd lumen
+git clone https://github.com/emvintsis/Lumen-Calibrator
+cd Lumen-Calibrator
 make
 sudo make install          # installs /usr/local/bin/lumen
 make test                  # unit tests (calibration math, EDID parser, translations)
