@@ -1,4 +1,21 @@
-# Lumen
+<div align="center">
+
+# ☀️ Lumen
+
+### Your HDR display, calibrated in a few minutes.
+
+Find your panel's real peak brightness, its true black and a comfortable SDR
+white, then paste the result straight into your Hyprland config.
+
+[![CI](https://github.com/emvintsis/lumen/actions/workflows/ci.yml/badge.svg)](https://github.com/emvintsis/lumen/actions/workflows/ci.yml)
+![Wayland](https://img.shields.io/badge/Wayland-HDR-5ec8f5)
+![Hyprland](https://img.shields.io/badge/Hyprland-0.55%2B-58e1ff)
+![Languages](https://img.shields.io/badge/i18n-EN%20%C2%B7%20FR%20%C2%B7%20ES%20%C2%B7%20PT%20%C2%B7%20RU%20%C2%B7%20ZH-4dd985)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+</div>
+
+---
 
 **Interactive HDR calibration for Linux Wayland desktops**, in the spirit of the
 Windows HDR Calibration app.
