@@ -1,18 +1,8 @@
 #include "../src/calib.h"
+#include "check.h"
 
 #include <math.h>
-#include <stdio.h>
 #include <string.h>
-
-static int failures;
-
-#define CHECK(cond)                                                    \
-    do {                                                               \
-        if (!(cond)) {                                                 \
-            fprintf(stderr, "%s:%d: FAIL %s\n", __FILE__, __LINE__, #cond); \
-            failures++;                                                \
-        }                                                              \
-    } while (0)
 
 static bool near(float a, float b, float eps) { return fabsf(a - b) <= eps; }
 
@@ -118,7 +108,35 @@ static void test_step_titles(void)
     CHECK(strcmp(calib_step_title(STEP_COUNT), "") == 0);
 }
 
-int main(void)
+static void test_format_nits_precision(void)
+{
+    char buf[16];
+
+    calib_format_nits(1049.4f, buf, sizeof buf);
+    CHECK(strcmp(buf, "1049") == 0);
+    calib_format_nits(42.25f, buf, sizeof buf);
+    CHECK(strcmp(buf, "42.2") == 0 || strcmp(buf, "42.3") == 0);
+    calib_format_nits(3.14159f, buf, sizeof buf);
+    CHECK(strcmp(buf, "3.14") == 0);
+    calib_format_nits(0.0512f, buf, sizeof buf);
+    CHECK(strcmp(buf, "0.051") == 0);
+    calib_format_nits(0.00071f, buf, sizeof buf);
+    CHECK(strcmp(buf, "0.0007") == 0);
+}
+
+static void test_range_position_is_logarithmic(void)
+{
+    const CalibRange r = { .min = 1.0f, .max = 100.0f, .initial = 10.0f };
+
+    CHECK(near(calib_range_position(1.0f, r), 0.0f, 1e-5f));
+    CHECK(near(calib_range_position(10.0f, r), 0.5f, 1e-5f));
+    CHECK(near(calib_range_position(100.0f, r), 1.0f, 1e-5f));
+    CHECK(near(calib_range_position(1000.0f, r), 1.0f, 1e-5f));
+    CHECK(near(calib_range_position(0.0f, r), 0.0f, 1e-5f));
+    CHECK(near(calib_range_position(5.0f, (CalibRange){ 0 }), 0.0f, 1e-5f));
+}
+
+void run_calib_tests(void)
 {
     test_color_scale_maps_nits_to_scrgb();
     test_color_scale_guards_bad_white_point();
@@ -130,11 +148,6 @@ int main(void)
     test_parse_display_name_truncates();
     test_format_snippets();
     test_step_titles();
-
-    if (failures) {
-        fprintf(stderr, "%d check(s) failed\n", failures);
-        return 1;
-    }
-    puts("all tests passed");
-    return 0;
+    test_format_nits_precision();
+    test_range_position_is_logarithmic();
 }

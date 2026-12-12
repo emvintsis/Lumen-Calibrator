@@ -1,6 +1,6 @@
 /* Pure calibration logic: no SDL, no I/O, unit-tested in tests/test_calib.c */
-#ifndef HDR_CALIBRATE_CALIB_H
-#define HDR_CALIBRATE_CALIB_H
+#ifndef LUMEN_CALIB_H
+#define LUMEN_CALIB_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -59,5 +59,11 @@ int calib_format_hyprlang(const CalibValues *v, const char *desc, char *buf, siz
 int calib_format_lua(const CalibValues *v, const char *desc, char *buf, size_t len);
 
 const char *calib_step_title(CalibStep step);
+
+/* Luminance with a precision that suits its magnitude: "1049", "3.14", "0.051". */
+void calib_format_nits(float nits, char *buf, size_t len);
+
+/* Where value sits in the range on a log scale, 0..1 (for the slider). */
+float calib_range_position(float value, CalibRange range);
 
 #endif

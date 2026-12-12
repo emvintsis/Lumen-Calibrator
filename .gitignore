@@ -1,5 +1,5 @@
-hdr-calibrate
-tests/test_calib
+lumen
+tests/run
 *.gcov
 *.gcda
 *.gcno

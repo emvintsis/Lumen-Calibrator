@@ -1,6 +1,6 @@
 /* Optional Hyprland integration over its IPC socket. */
-#ifndef HDR_CALIBRATE_HYPRLAND_H
-#define HDR_CALIBRATE_HYPRLAND_H
+#ifndef LUMEN_HYPRLAND_H
+#define LUMEN_HYPRLAND_H
 
 #include <stdbool.h>
 

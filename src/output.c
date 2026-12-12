@@ -14,7 +14,7 @@ int output_render(const CalibValues *v, const char *desc, const char *connector,
     calib_format_hyprlang(v, desc, hyprlang, sizeof hyprlang);
     calib_format_lua(v, desc, lua, sizeof lua);
     return snprintf(buf, len,
-                    "# hdr-calibrate result for %s (%s)\n"
+                    "# lumen result for %s (%s)\n"
                     "# Merge these keys into your existing monitor rule.\n\n"
                     "# hyprland.conf\n%s\n"
                     "-- hyprland.lua\n%s",
@@ -40,7 +40,7 @@ static bool config_dir(char *buf, size_t len)
         return false;
     if (n < 0 || (size_t)n >= len || !make_dir(buf))
         return false;
-    n = snprintf(buf + n, len - (size_t)n, "/hdr-calibrate");
+    n = snprintf(buf + n, len - (size_t)n, "/lumen");
     return n > 0 && make_dir(buf);
 }
 
@@ -77,6 +77,22 @@ bool output_save(const char *text, const char *connector, char *path_out, size_t
         return false;
     const bool ok = fputs(text, f) >= 0;
     return fclose(f) == 0 && ok;
+}
+
+bool output_prefers_lua(void)
+{
+    const char *xdg = getenv("XDG_CONFIG_HOME");
+    const char *home = getenv("HOME");
+    char path[4096];
+    struct stat st;
+
+    if (xdg && xdg[0])
+        snprintf(path, sizeof path, "%s/hypr/hyprland.lua", xdg);
+    else if (home && home[0])
+        snprintf(path, sizeof path, "%s/.config/hypr/hyprland.lua", home);
+    else
+        return false;
+    return stat(path, &st) == 0;
 }
 
 bool output_copy(const char *text)

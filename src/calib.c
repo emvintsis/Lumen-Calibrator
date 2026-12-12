@@ -103,11 +103,34 @@ int calib_format_lua(const CalibValues *v, const char *desc, char *buf, size_t l
 const char *calib_step_title(CalibStep step)
 {
     static const char *const titles[STEP_COUNT] = {
-        [STEP_PEAK] = "1/4  Peak luminance (small highlights)",
-        [STEP_FULLFRAME] = "2/4  Full-frame luminance",
-        [STEP_BLACK] = "3/4  Black level",
-        [STEP_SDR_WHITE] = "4/4  SDR white (desktop apps)",
+        [STEP_PEAK] = "Peak brightness",
+        [STEP_FULLFRAME] = "Full-screen brightness",
+        [STEP_BLACK] = "Black level",
+        [STEP_SDR_WHITE] = "SDR white",
         [STEP_SUMMARY] = "Result",
     };
     return (step >= 0 && step < STEP_COUNT) ? titles[step] : "";
+}
+
+void calib_format_nits(float nits, char *buf, size_t len)
+{
+    if (nits >= 100.0f)
+        snprintf(buf, len, "%.0f", nits);
+    else if (nits >= 10.0f)
+        snprintf(buf, len, "%.1f", nits);
+    else if (nits >= 1.0f)
+        snprintf(buf, len, "%.2f", nits);
+    else if (nits >= 0.01f)
+        snprintf(buf, len, "%.3f", nits);
+    else
+        snprintf(buf, len, "%.4f", nits);
+}
+
+float calib_range_position(float value, CalibRange range)
+{
+    if (range.min <= 0.0f || range.max <= range.min || value <= range.min)
+        return 0.0f;
+    if (value >= range.max)
+        return 1.0f;
+    return logf(value / range.min) / logf(range.max / range.min);
 }

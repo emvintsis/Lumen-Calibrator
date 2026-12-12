@@ -5,18 +5,19 @@
 #include <stdio.h>
 #include <string.h>
 
-#define HDR_CALIBRATE_VERSION "0.1.0"
-#define APP_ID                "hdr-calibrate"  /* Wayland app id = Hyprland class */
+#define LUMEN_VERSION "0.2.0"
+#define APP_ID                "lumen"  /* Wayland app id = Hyprland class */
 
 static void usage(void)
 {
-    puts("hdr-calibrate " HDR_CALIBRATE_VERSION "\n"
+    puts("lumen " LUMEN_VERSION "\n"
          "Interactive HDR calibration for Wayland compositors (Hyprland).\n\n"
-         "Usage: hdr-calibrate [--windowed] [--help | --version]\n\n"
+         "Usage: lumen [--windowed] [--help | --version]\n\n"
          "  --windowed  start in a window instead of fullscreen (F toggles)\n\n"
-         "Opens fullscreen on the focused display and walks through four tests:\n"
-         "peak luminance, full-frame luminance, black level and SDR white.\n"
-         "The result is a monitor snippet (hyprland.conf and hyprland.lua).");
+         "Lists your displays with their HDR support, then walks the chosen one\n"
+         "through four tests: peak luminance, full-screen luminance, black level\n"
+         "and SDR white. The result is a monitor snippet for hyprland.lua or\n"
+         "hyprland.conf.");
 }
 
 static void print_result(const App *app)
@@ -42,25 +43,25 @@ int main(int argc, char **argv)
             continue;
         }
         if (!strcmp(argv[i], "--version")) {
-            puts(HDR_CALIBRATE_VERSION);
+            puts(LUMEN_VERSION);
             return 0;
         }
-        fprintf(stderr, "hdr-calibrate: unknown option '%s' (see --help)\n", argv[i]);
+        fprintf(stderr, "lumen: unknown option '%s' (see --help)\n", argv[i]);
         return 2;
     }
 
-    SDL_SetAppMetadata("hdr-calibrate", HDR_CALIBRATE_VERSION, APP_ID);
+    SDL_SetAppMetadata("lumen", LUMEN_VERSION, APP_ID);
     if (hyprland_make_window_opaque(APP_ID) == HYPR_RULE_FAILED)
-        fprintf(stderr, "hdr-calibrate: could not ask Hyprland to keep the window opaque; "
+        fprintf(stderr, "lumen: could not ask Hyprland to keep the window opaque; "
                         "make sure no opacity/blur/dim rule applies to class '" APP_ID "'\n");
     if (!SDL_Init(SDL_INIT_VIDEO)) {
-        fprintf(stderr, "hdr-calibrate: SDL_Init failed: %s\n", SDL_GetError());
+        fprintf(stderr, "lumen: SDL_Init failed: %s\n", SDL_GetError());
         return 1;
     }
 
     App app;
     if (!app_init(&app, fullscreen)) {
-        fprintf(stderr, "hdr-calibrate: could not open an scRGB window: %s\n", SDL_GetError());
+        fprintf(stderr, "lumen: could not open an scRGB window: %s\n", SDL_GetError());
         app_destroy(&app);
         SDL_Quit();
         return 1;
